@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Finance Assistant</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --grok-dark: #0b0f19;
+            --grok-darker: #060913;
+            --grok-primary: #3b82f6;
+            --grok-primary-light: #60a5fa;
+            --grok-secondary: #7c3aed;
+            --grok-accent: #ec4899;
+            --grok-text: #e5e7eb;
+            --grok-text-secondary: #9ca3af;
+            --grok-card: #1f2937;
+            --grok-success: #10b981;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 10% 20%, var(--grok-darker) 0%, var(--grok-dark) 90%);
+            color: var(--grok-text);
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .logo-icon {
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--grok-primary), var(--grok-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo-text {
+            font-weight: 600;
+            font-size: 1.2rem;
+            background: linear-gradient(90deg, var(--grok-primary), var(--grok-accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--grok-text-secondary);
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--grok-text);
+        }
+
+        .nav-item.active {
+            border-left: 3px solid var(--grok-primary);
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            height: 100vh;
+        }
+
+        .header {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--grok-primary), var(--grok-secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Chat Container */
+        .chat-container {
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .message {
+            max-width: 75%;
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--grok-primary), var(--grok-secondary));
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .bot-message {
+            align-self: flex-start;
+            background: var(--grok-card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom-left-radius: 4px;
+        }
+
+        /* Typing indicator */
+        .typing-indicator {
+            background: transparent !important;
+            border: none !important;
+            padding: 0.5rem 1rem !important;
+        }
+
+        .typing-dots {
+            display: flex;
+            padding: 0.5rem 0;
+        }
+
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            margin: 0 2px;
+            background-color: var(--grok-text-secondary);
+            border-radius: 50%;
+            display: inline-block;
+            animation: typingAnimation 1.4s infinite ease-in-out;
+        }
+
+        .typing-dots span:nth-child(1) {
+            animation-delay: 0s;
+        }
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typingAnimation {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-5px); }
+        }
+
+        /* Welcome message */
+        .welcome-message ul {
+            margin: 0.5rem 0 0 1rem;
+            padding-left: 1rem;
+        }
+
+        .welcome-message li {
+            margin-bottom: 0.25rem;
+        }
+
+        /* Error message */
+        .error-message {
+            color: #ef4444;
+            border-left: 3px solid #ef4444 !important;
+        }
+
+        /* Transaction details */
+        .transaction-details {
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px dashed rgba(255, 255, 255, 0.1);
+            font-size: 0.85rem;
+            color: var(--grok-text-secondary);
+        }
+
+        .transaction-detail {
+            display: flex;
+            margin-bottom: 0.25rem;
+        }
+
+        .detail-label {
+            font-weight: 500;
+            min-width: 80px;
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+        }
+
+        .chat-input {
+            width: 100%;
+            background: var(--grok-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            padding-right: 3.5rem;
+            color: var(--grok-text);
+            font-family: inherit;
+            resize: none;
+            min-height: 60px;
+            max-height: 150px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .chat-input:focus {
+            border-color: var(--grok-primary);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+
+        .send-button {
+            position: absolute;
+            right: 2rem;
+            bottom: 2.25rem;
+            background: linear-gradient(135deg, var(--grok-primary), var(--grok-secondary));
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .send-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .send-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Floating particles background */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(59, 130, 246, 0.15);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Suggestions */
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .suggestion-chip {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .suggestion-chip:hover {
+            background: rgba(59, 130, 246, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            body {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: fixed;
+                z-index: 100;
+                width: 240px;
+                height: 100vh;
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .message {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating particles background -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-robot"></i>
+            </div>
+            <div class="logo-text">FinBot</div>
+        </div>
+
+        <nav class="nav-menu">
+            <div class="nav-item active" data-section="chat">
+                <i class="fas fa-comment-dots"></i>
+                <span>Chat</span>
+            </div>
+            <div class="nav-item" data-section="analyze">
+                <i class="fas fa-chart-line"></i>
+                <span>Analyze</span>
+            </div>
+            <div class="nav-item" data-section="transactions">
+                <i class="fas fa-database"></i>
+                <span>Transactions</span>
+            </div>
+            <div class="nav-item" data-section="budget">
+                <i class="fas fa-wallet"></i>
+                <span>Budget</span>
+            </div>
+            <div class="nav-item" data-section="alerts">
+                <i class="fas fa-bell"></i>
+                <span>Alerts</span>
+            </div>
+            <div class="nav-item" data-section="settings">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <header class="header">
+            <div class="header-title">AI Finance Assistant</div>
+            <div class="user-profile">
+                <div class="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- Chat Messages Container -->
+        <div class="chat-container" id="chatContainer">
+            <!-- Messages will be added here dynamically -->
+        </div>
+
+        <!-- Chat Input Area -->
+        <div class="input-area">
+            <textarea 
+                class="chat-input" 
+                placeholder="Tell me about a transaction (e.g., 'Spent $50 on groceries yesterday')..." 
+                id="chatInput"
+                rows="1"
+            ></textarea>
+            <button class="send-button" id="sendButton" disabled>
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </main>
+
+    <script>
+        // DOM Elements
+        const chatInput = document.getElementById('chatInput');
+        const sendButton = document.getElementById('sendButton');
+        const chatContainer = document.getElementById('chatContainer');
+        const navItems = document.querySelectorAll('.nav-item');
+        
+        // Create floating particles
+        function createParticles() {
+            const particlesEl = document.getElementById('particles');
+            const particleCount = 15;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                const size = Math.random() * 10 + 5;
+                const posX = Math.random() * 100;
+                const delay = Math.random() * 15;
+                const duration = Math.random() * 10 + 10;
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${posX}%`;
+                particle.style.animationDelay = `${delay}s`;
+                particle.style.animationDuration = `${duration}s`;
+                
+                particlesEl.appendChild(particle);
+            }
+        }
+
+        // Initialize chat functionality
+        function initChat() {
+            // Check if user completed survey
+            const userId = localStorage.getItem('userId');
+            if (!userId) {
+                window.location.href = '/survey.html';
+                return;
+            }
+
+            // Add typing indicator element
+            const typingIndicator = document.createElement('div');
+            typingIndicator.className = 'message bot-message typing-indicator';
+            typingIndicator.innerHTML = `
+                <div class="typing-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            `;
+            typingIndicator.style.display = 'none';
+            chatContainer.appendChild(typingIndicator);
+
+            // Show welcome message
+            showWelcomeMessage();
+
+            // Input validation
+            chatInput.addEventListener('input', () => {
+                sendButton.disabled = chatInput.value.trim() === '';
+                adjustTextareaHeight();
+            });
+
+            // Send message on button click or Enter key
+            sendButton.addEventListener('click', sendMessage);
+            chatInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    if (!sendButton.disabled) {
+                        sendMessage();
+                    }
+                }
+            });
+
+            // Navigation handling
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    navItems.forEach(i => i.classList.remove('active'));
+                    item.classList.add('active');
+                    // In a full implementation, you would load different sections here
+                    console.log(`Switched to ${item.dataset.section} section`);
+                });
+            });
+
+            // Load any previous messages from localStorage
+            loadPreviousMessages();
+        }
+
+        function showWelcomeMessage() {
+            const welcomeMessage = document.createElement('div');
+            welcomeMessage.className = 'message bot-message';
+            welcomeMessage.innerHTML = `
+                <div class="welcome-message">
+                    <p>Hello! 👋 I'm your AI Finance Assistant.</p>
+                    <p>I can help you track and analyze your spending habits using NLP and AI.</p>
+                    <p>Try telling me about a transaction like:</p>
+                    <ul>
+                        <li>"I spent $50 on groceries yesterday"</li>
+                        <li>"Paid $120 for electricity bill on May 5th"</li>
+                        <li>"$15.75 at Starbucks this morning"</li>
+                    </ul>
+                    <div class="suggestions">
+                        <div class="suggestion-chip" onclick="insertSuggestion('Spent $25 on lunch at Chipotle')">Lunch $25</div>
+                        <div class="suggestion-chip" onclick="insertSuggestion('Paid $1200 for rent today')">Rent $1200</div>
+                        <div class="suggestion-chip" onclick="insertSuggestion('Bought groceries for $85.30')">Groceries $85</div>
+                    </div>
+                </div>
+            `;
+            chatContainer.appendChild(welcomeMessage);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function insertSuggestion(text) {
+            chatInput.value = text;
+            sendButton.disabled = false;
+            chatInput.focus();
+            adjustTextareaHeight();
+        }
+
+        function loadPreviousMessages() {
+            const savedMessages = JSON.parse(localStorage.getItem('chatMessages')) || [];
+            savedMessages.forEach(msg => {
+                const messageElement = document.createElement('div');
+                messageElement.className = `message ${msg.type}-message`;
+                messageElement.textContent = msg.text;
+                chatContainer.appendChild(messageElement);
+            });
+            if (savedMessages.length > 0) {
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+        }
+
+        function saveMessageToHistory(text, type) {
+            const messages = JSON.parse(localStorage.getItem('chatMessages') || '[]');
+            messages.push({ text, type });
+            localStorage.setItem('chatMessages', JSON.stringify(messages));
+        }
+
+        function adjustTextareaHeight() {
+            chatInput.style.height = 'auto';
+            chatInput.style.height = `${Math.min(chatInput.scrollHeight, 150)}px`;
+        }
+
+        async function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            // Disable input while processing
+            chatInput.disabled = true;
+            sendButton.disabled = true;
+
+            // Add user message to chat
+            const userMsg = document.createElement('div');
+            userMsg.className = 'message user-message';
+            userMsg.textContent = message;
+            chatContainer.appendChild(userMsg);
+            saveMessageToHistory(message, 'user');
+
+            // Clear input
+            chatInput.value = '';
+            chatInput.style.height = 'auto';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            // Show typing indicator
+            const typingIndicator = document.querySelector('.typing-indicator');
+            typingIndicator.style.display = 'block';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            try {
+                const userId = localStorage.getItem('userId');
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        message: message
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                // Hide typing indicator
+                typingIndicator.style.display = 'none';
+
+                if (data.redirect) {
+                    window.location.href = data.redirect;
+                    return;
+                }
+
+                // Add bot response
+                const botMsg = document.createElement('div');
+                botMsg.className = 'message bot-message';
+                
+                if (data.status === 'error') {
+                    botMsg.classList.add('error-message');
+                    botMsg.innerHTML = `⚠️ ${data.message}`;
+                } else {
+                    // Format response with line breaks if it contains them
+                    botMsg.innerHTML = data.response.replace(/\n/g, '<br>');
+                    
+                    // Add data visualization if available
+                    if (data.data) {
+                        const dataElement = document.createElement('div');
+                        dataElement.className = 'transaction-details';
+                        dataElement.innerHTML = `
+                            <div class="transaction-detail">
+                                <div class="detail-label">Amount:</div>
+                                <div>$${data.data.amount?.toFixed(2) || '0.00'}</div>
+                            </div>
+                            <div class="transaction-detail">
+                                <div class="detail-label">Category:</div>
+                                <div>${data.data.category || 'Unknown'}</div>
+                            </div>
+                            <div class="transaction-detail">
+                                <div class="detail-label">Date:</div>
+                                <div>${data.data.date || new Date().toLocaleDateString()}</div>
+                            </div>
+                            <div class="transaction-detail">
+                                <div class="detail-label">Importance:</div>
+                                <div>${data.data.importance || 'medium'}</div>
+                            </div>
+                        `;
+                        botMsg.appendChild(dataElement);
+                    }
+                }
+                
+                chatContainer.appendChild(botMsg);
+                if (data.status === 'success') {
+                    saveMessageToHistory(data.response, 'bot');
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                typingIndicator.style.display = 'none';
+                
+                const errorMsg = document.createElement('div');
+                errorMsg.className = 'message bot-message error-message';
+                errorMsg.innerHTML = `
+                    <p>⚠️ Sorry, I'm having trouble responding.</p>
+                    <p>Please try again later.</p>
+                `;
+                chatContainer.appendChild(errorMsg);
+            } finally {
+                // Re-enable input
+                chatInput.disabled = false;
+                chatInput.focus();
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+        }
+
+        // Initialize everything when DOM loads
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            initChat();
+        });
+    </script>
+</body>
+</html>

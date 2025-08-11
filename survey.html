@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Finance Assistant Survey</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --grok-dark: #0b0f19;
+            --grok-darker: #060913;
+            --grok-primary: #3b82f6;
+            --grok-primary-light: #60a5fa;
+            --grok-secondary: #7c3aed;
+            --grok-accent: #ec4899;
+            --grok-text: #e5e7eb;
+            --grok-text-secondary: #9ca3af;
+            --grok-card: #1f2937;
+            --grok-success: #10b981;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 10% 20%, var(--grok-darker) 0%, var(--grok-dark) 90%);
+            color: var(--grok-text);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 2rem auto;
+            background: rgba(31, 41, 55, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+            padding: 2.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            animation: fadeIn 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 1rem;
+            font-weight: 700;
+            font-size: 2.2rem;
+            background: linear-gradient(90deg, var(--grok-primary), var(--grok-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: var(--grok-text-secondary);
+            margin-bottom: 2rem;
+            font-weight: 400;
+            font-size: 1.1rem;
+        }
+        
+        .progress-container {
+            margin-bottom: 2.5rem;
+        }
+        
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            color: var(--grok-text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--grok-primary), var(--grok-secondary));
+            width: 0%;
+            border-radius: 10px;
+            transition: width 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, 
+                          transparent, 
+                          rgba(255, 255, 255, 0.2), 
+                          transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .section {
+            margin-bottom: 2rem;
+            display: none;
+            animation: slideUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        h2 {
+            color: white;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            font-weight: 600;
+            position: relative;
+            display: inline-block;
+        }
+        
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--grok-primary), var(--grok-accent));
+            border-radius: 3px;
+        }
+        
+        .question {
+            margin-bottom: 1.5rem;
+            background: var(--grok-card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .question:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+        
+        .question h3 {
+            margin-bottom: 1rem;
+            color: white;
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+        
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+        
+        .option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.7rem 1.3rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 0.95rem;
+            color: var(--grok-text);
+            user-select: none;
+        }
+        
+        .option:hover {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+        
+        .option.selected {
+            background: linear-gradient(135deg, var(--grok-primary), var(--grok-secondary));
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .checkbox-option {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
+        
+        .checkbox-option input {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            margin-right: 0.8rem;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .checkbox-option input:checked {
+            background: var(--grok-primary);
+            border-color: var(--grok-primary);
+        }
+        
+        .checkbox-option input:checked::after {
+            content: '✓';
+            position: absolute;
+            color: white;
+            font-size: 0.8rem;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .checkbox-option label {
+            cursor: pointer;
+            color: var(--grok-text);
+        }
+        
+        .note {
+            font-size: 0.85rem;
+            color: var(--grok-text-secondary);
+            font-style: italic;
+            margin-top: 0.8rem;
+            line-height: 1.5;
+        }
+        
+        .btn-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+        
+        button {
+            padding: 0.8rem 1.8rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-prev {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--grok-text);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .btn-prev:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .btn-next, .btn-submit {
+            background: linear-gradient(135deg, var(--grok-primary), var(--grok-secondary));
+            color: white;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+        
+        .btn-next:hover, .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+        
+        .btn-submit {
+            display: none;
+        }
+        
+        /* Loading spinner */
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Floating particles background */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .particle {
+            position: absolute;
+            background: rgba(59, 130, 246, 0.15);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+        
+        /* Error message */
+        .error-message {
+            color: #ef4444;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+            
+            .container {
+                padding: 1.5rem;
+            }
+            
+            .options {
+                flex-direction: column;
+            }
+            
+            .option {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating particles background -->
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <h1>AI Finance Assistant</h1>
+        <p class="subtitle">Help us personalize your financial experience</p>
+        
+        <div class="progress-container">
+            <div class="progress-text">
+                <span>Personalization Progress</span>
+                <span id="progress-percent">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+        </div>
+        
+        <!-- Error message container -->
+        <div class="error-message" id="errorMessage"></div>
+        
+        <!-- Section 1: Demographics -->
+        <div class="section active" id="section1">
+            <h2>Demographics</h2>
+            
+            <div class="question">
+                <h3>Age Group</h3>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'ageGroup')">18-24</div>
+                    <div class="option" onclick="selectOption(this, 'ageGroup')">25-34</div>
+                    <div class="option" onclick="selectOption(this, 'ageGroup')">35-44</div>
+                    <div class="option" onclick="selectOption(this, 'ageGroup')">45+</div>
+                </div>
+                <p class="note">Spending patterns vary by age—young users spend more on entertainment, while older users focus on essentials.</p>
+            </div>
+            
+            <div class="question">
+                <h3>Gender</h3>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'gender')">Male</div>
+                    <div class="option" onclick="selectOption(this, 'gender')">Female</div>
+                    <div class="option" onclick="selectOption(this, 'gender')">Non-binary / Prefer not to say</div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <h3>Employment Status</h3>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'employmentStatus')">Student</div>
+                    <div class="option" onclick="selectOption(this, 'employmentStatus')">Full-time Job</div>
+                    <div class="option" onclick="selectOption(this, 'employmentStatus')">Part-time Job</div>
+                    <div class="option" onclick="selectOption(this, 'employmentStatus')">Self-employed</div>
+                    <div class="option" onclick="selectOption(this, 'employmentStatus')">Unemployed</div>
+                </div>
+                <p class="note">Students might spend more on leisure, while professionals might spend more on dining and travel.</p>
+            </div>
+            
+            <div class="btn-group">
+                <button class="btn-prev" disabled>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 18l-6-6 6-6"></path>
+                    </svg>
+                    Previous
+                </button>
+                <button class="btn-next" onclick="validateAndNext('section1')">
+                    Next
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 18l6-6-6-6"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Section 2: Relationship & Social Habits -->
+        <div class="section" id="section2">
+            <h2>Relationship & Social Habits</h2>
+            
+            <div class="question">
+                <h3>Relationship Status</h3>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'relationshipStatus')">Single</div>
+                    <div class="option" onclick="selectOption(this, 'relationshipStatus')">Committed</div>
+                    <div class="option" onclick="selectOption(this, 'relationshipStatus')">Married</div>
+                    <div class="option" onclick="selectOption(this, 'relationshipStatus')">Divorced</div>
+                </div>
+                <p class="note">Committed/married users may consider spending on gifts or dining out essential.</p>
+            </div>
+            
+            <div class="question">
+                <h3>Do you have children?</h3>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'hasChildren')">Yes</div>
+                    <div class="option" onclick="selectOption(this, 'hasChildren')">No</div>
+                </div>
+                <p class="note">Parents may prioritize spending on childcare, education, and groceries.</p>
+            </div>
+            
+            <div class="question">
+                <h3>Do you go to parties/clubs?</h3>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'partyFrequency')">Every weekend</div>
+                    <div class="option" onclick="selectOption(this, 'partyFrequency')">Occasionally</div>
+                    <div class="option" onclick="selectOption(this, 'partyFrequency')">Never</div>
+                </div>
+                <p class="note">Frequent party-goers might need spending alerts for entertainment expenses.</p>
+            </div>
+            
+            <div class="btn-group">
+                <button class="btn-prev" onclick="prevSection()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 18l-6-6 6-6"></path>
+                    </svg>
+                    Previous
+                </button>
+                <button class="btn-next" onclick="validateAndNext('section2')">
+                    Next
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 18l6-6-6-6"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Section 3: Lifestyle & Habits -->
+        <div class="section" id="section3">
+            <h2>Lifestyle & Habits</h2>
+            
+            <div class="question">
+                <h3>Do you smoke?</h3>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'smokes')">Yes</div>
+                    <div class="option" onclick="selectOption(this, 'smokes')">No</div>
+                </div>
+                <p class="note">Smoking expenses could be categorized as essential for smokers but not for non-smokers.</p>
+            </div>
+            
+            <div class="question">
+                <h3>How often do you eat out?</h3>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'eatsOut')">Daily</div>
+                    <div class="option" onclick="selectOption(this, 'eatsOut')">Few times a week</div>
+                    <div class="option" onclick="selectOption(this, 'eatsOut')">Few times a month</div>
+                    <div class="option" onclick="selectOption(this, 'eatsOut')">Rarely</div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <h3>Do you prefer luxury brands?</h3>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'prefersLuxury')">Yes</div>
+                    <div class="option" onclick="selectOption(this, 'prefersLuxury')">No</div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <h3>Do you travel frequently?</h3>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'travelsFrequently')">Yes, for work</div>
+                    <div class="option" onclick="selectOption(this, 'travelsFrequently')">Yes, for leisure</div>
+                    <div class="option" onclick="selectOption(this, 'travelsFrequently')">No</div>
+                </div>
+                <p class="note">Frequent travelers may categorize flights/hotels as essential.</p>
+            </div>
+            
+            <div class="btn-group">
+                <button class="btn-prev" onclick="prevSection()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 18l-6-6 6-6"></path>
+                    </svg>
+                    Previous
+                </button>
+                <button class="btn-next" onclick="validateAndNext('section3')">
+                    Next
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 18l6-6-6-6"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Section 4: Financial Goals & Money Management -->
+        <div class="section" id="section4">
+            <h2>Financial Goals & Money Management</h2>
+            
+            <div class="question">
+                <h3>How do you manage your budget?</h3>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'budgetManagement')">I track everything</div>
+                    <div class="option" onclick="selectOption(this, 'budgetManagement')">I track sometimes</div>
+                    <div class="option" onclick="selectOption(this, 'budgetManagement')">I don't track my spending</div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <h3>Do you save money monthly?</h3>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'savesMonthly')">Yes, always</div>
+                    <div class="option" onclick="selectOption(this, 'savesMonthly')">Sometimes</div>
+                    <div class="option" onclick="selectOption(this, 'savesMonthly')">No, I spend all my income</div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <h3>Are you currently paying off loans/debt?</h3>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'hasLoans')">Yes</div>
+                    <div class="option" onclick="selectOption(this, 'hasLoans')">No</div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <h3>What are your financial priorities? (Choose all that apply)</h3>
+                <div class="checkbox-option">
+                    <input type="checkbox" id="priority1" name="priority" value="Saving for the future">
+                    <label for="priority1">Saving for the future</label>
+                </div>
+                <div class="checkbox-option">
+                    <input type="checkbox" id="priority2" name="priority" value="Investing">
+                    <label for="priority2">Investing</label>
+                </div>
+                <div class="checkbox-option">
+                    <input type="checkbox" id="priority3" name="priority" value="Buying a house/car">
+                    <label for="priority3">Buying a house/car</label>
+                </div>
+                <div class="checkbox-option">
+                    <input type="checkbox" id="priority4" name="priority" value="Just enjoying life right now">
+                    <label for="priority4">Just enjoying life right now</label>
+                </div>
+            </div>
+            
+            <div class="btn-group">
+                <button class="btn-prev" onclick="prevSection()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 18l-6-6 6-6"></path>
+                    </svg>
+                    Previous
+                </button>
+                <button class="btn-submit" onclick="submitSurvey()" id="submitBtn">
+                    <span id="submitText">Submit Survey</span>
+                    <div class="spinner" id="spinner"></div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create floating particles
+        function createParticles() {
+            const particlesEl = document.getElementById('particles');
+            const particleCount = 15;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                const size = Math.random() * 10 + 5;
+                const posX = Math.random() * 100;
+                const delay = Math.random() * 15;
+                const duration = Math.random() * 10 + 10;
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${posX}%`;
+                particle.style.animationDelay = `${delay}s`;
+                particle.style.animationDuration = `${duration}s`;
+                
+                particlesEl.appendChild(particle);
+            }
+        }
+
+        // Survey functionality
+        let currentSection = 1;
+        const totalSections = 4;
+        const selectedOptions = {};
+        
+        function updateProgress() {
+            const progress = (currentSection / totalSections) * 100;
+            document.getElementById('progress').style.width = `${progress}%`;
+            document.getElementById('progress-percent').textContent = `${Math.round(progress)}%`;
+            
+            if (currentSection === totalSections) {
+                document.querySelector('.btn-next').style.display = 'none';
+                document.querySelector('.btn-submit').style.display = 'flex';
+            } else {
+                document.querySelector('.btn-next').style.display = 'flex';
+                document.querySelector('.btn-submit').style.display = 'none';
+            }
+        }
+        
+        function selectOption(element, fieldName) {
+            const parent = element.parentElement;
+            const options = parent.querySelectorAll('.option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+            
+            // Store the selected value
+            selectedOptions[fieldName] = element.textContent;
+        }
+        
+        function validateSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            const requiredQuestions = section.querySelectorAll('.options');
+            let isValid = true;
+            
+            requiredQuestions.forEach((question, index) => {
+                const selected = question.querySelector('.option.selected');
+                if (!selected) {
+                    isValid = false;
+                    // Highlight the question that needs attention
+                    question.parentElement.style.borderColor = '#ef4444';
+                } else {
+                    question.parentElement.style.borderColor = '';
+                }
+            });
+            
+            if (!isValid) {
+                showError('Please answer all questions before proceeding');
+            } else {
+                hideError();
+            }
+            
+            return isValid;
+        }
+        
+        function validateAndNext(sectionId) {
+            if (validateSection(sectionId)) {
+                nextSection();
+            }
+        }
+        
+        function nextSection() {
+            if (currentSection < totalSections) {
+                document.getElementById(`section${currentSection}`).classList.remove('active');
+                currentSection++;
+                document.getElementById(`section${currentSection}`).classList.add('active');
+                updateProgress();
+            }
+        }
+        
+        function prevSection() {
+            if (currentSection > 1) {
+                document.getElementById(`section${currentSection}`).classList.remove('active');
+                currentSection--;
+                document.getElementById(`section${currentSection}`).classList.add('active');
+                updateProgress();
+            }
+        }
+
+        function showError(message) {
+            const errorElement = document.getElementById('errorMessage');
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+        }
+
+        function hideError() {
+            document.getElementById('errorMessage').style.display = 'none';
+        }
+
+        async function submitSurvey() {
+            const submitBtn = document.getElementById('submitBtn');
+            const submitText = document.getElementById('submitText');
+            const spinner = document.getElementById('spinner');
+            
+            // Validate final section
+            if (!validateSection('section4')) {
+                return;
+            }
+            
+            // Show loading state
+            submitBtn.disabled = true;
+            submitText.textContent = 'Submitting...';
+            spinner.style.display = 'block';
+            
+            // Collect all survey data
+            const surveyData = {
+                ageGroup: selectedOptions.ageGroup,
+                gender: selectedOptions.gender,
+                employmentStatus: selectedOptions.employmentStatus,
+                relationshipStatus: selectedOptions.relationshipStatus,
+                hasChildren: selectedOptions.hasChildren === 'Yes',
+                partyFrequency: selectedOptions.partyFrequency,
+                smokes: selectedOptions.smokes === 'Yes',
+                eatsOut: selectedOptions.eatsOut,
+                prefersLuxury: selectedOptions.prefersLuxury === 'Yes',
+                travelsFrequently: selectedOptions.travelsFrequently,
+                budgetManagement: selectedOptions.budgetManagement,
+                savesMonthly: selectedOptions.savesMonthly,
+                hasLoans: selectedOptions.hasLoans === 'Yes',
+                priorities: Array.from(document.querySelectorAll('#section4 input[type="checkbox"]:checked'))
+                    .map(checkbox => checkbox.value)
+            };
+
+            try {
+                const response = await fetch('/api/survey', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(surveyData)
+                });
+
+                const result = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(result.error || 'Failed to submit survey');
+                }
+                
+                if (result.success) {
+                    // Store user ID in localStorage
+                    localStorage.setItem('userId', result.userId);
+                    
+                    // Redirect to main page
+                    window.location.href = result.redirect || '/index.html';
+                } else {
+                    throw new Error(result.error || 'Failed to submit survey');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                submitText.textContent = 'Error - Try Again';
+                spinner.style.display = 'none';
+                submitBtn.disabled = false;
+                
+                showError(error.message || 'Failed to submit survey. Please try again.');
+                
+                setTimeout(() => {
+                    submitText.textContent = 'Submit Survey';
+                    hideError();
+                }, 2000);
+            }
+        }
+        
+        // Initialize
+        createParticles();
+        updateProgress();
+    </script>
+</body>
+</html>
